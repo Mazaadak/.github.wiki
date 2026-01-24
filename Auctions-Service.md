@@ -1,1 +1,111 @@
-TODO
+# Overview
+The auctions services is responsible for handling all auction/bidding-related operations in the Mazadak platform.
+
+# Domain Model
+This service models time-bound auctions where users place bids to compete. 
+
+The core domain concepts are **Auction**, **Bid**, and **Proxy Bid**.
+
+## Auction
+An auction represents a listing that accepts bids within a specified time window.
+
+### Characteristics & Invariants
+- Owned by a single seller
+- Listed for a single product
+- Has a scheduled start and end time
+- Progresses through a well-defined lifecycle
+- Accepts bids only while active
+- The start times of an auction has to be before the end time
+- An auction is in only a single state at any given moment
+- Once an auction reaches a terminal state (`CANCELLED`, `COMPLETED`, or `INVALID`), it cannot transition to another state
+- Has a starting price, a bid increment, and an optional reserve price.
+- The first bid placed must be at least `starting price + bid increment`
+- Any subsequent bid must exceed the previous highest bid by at least `bid increment`
+- If a reserve price is specified, no bidder will win the auction unless their bid meets or exceeds that reserve price
+
+### Auction States & Lifecycle
+**States:**
+
+| State | What it Models |
+| --- | --- |
+| `SCHEDULED` | An auction that has not yet started |
+|  `STARTED` | An auction that has started but has not yet accepted any bids |
+| `ACTIVE` | An auction that has accepted at least one bid |
+| `ENDED` | An auction whose end time has been reached |
+| `PAUSED` | An auction that has been paused by the seller |
+| `CANCELLED` | An auction that has been cancelled by the seller |
+| `INVALID` | An auction that has failed checkout |
+| `COMPLETED` | An auction that has successfully completed checkout |
+
+**Transition Rules:**
+
+An auction begins in the `SCHEDULED` state as long as its start time is in the future and it has not been cancelled.
+
+When an auction's start time arrives, it transitions to `STARTED` and remains in this state until one of the following occurs:
+- The seller pauses it → transitions to `PAUSED`
+- The seller cancels it → transitions to `CANCELLED`
+- A bid is placed → transitions to `ACTIVE`
+- Its end time arrives → transitions to `ENDED`
+
+An `ACTIVE` auction cannot be paused or cancelled. It remains `ACTIVE` for the duration of its runtime and only transitions to `ENDED` when its end time arrives.
+
+A `PAUSED` auction can be:
+- Cancelled by the seller → transitions to `CANCELLED`
+- Resumed by the seller → transitions back to `STARTED`
+- If a `PAUSED` auction's end time arrives, it transitions to `ENDED`
+
+Once an auction reaches the `ENDED` state, it enters the Auction Checkout Workflow <!--TODO--> (see Workflows section). If checkout succeeds, it transitions to `COMPLETED`; otherwise, it transitions to `INVALID`.
+
+The terminal states (`CANCELLED`, `COMPLETED`, and `INVALID`) are final and cannot transition to any other state.
+
+
+### Notes
+- The auction lifecycle is system-enforced and cannot be bypassed by client input
+- `ACTIVE` auctions are locked in this state until their end time to provide fairness guarantees for bidders and disallow seller-side manipulation
+
+## Bid
+A Bid represents a monetary offer placed by a user on an auction.
+
+### Characteristics & Invariants
+- Belongs to exactly one auction
+- Belongs to exactly one bidder
+- Has a monetary value and a timestamp
+- Is immutable once accepted
+- Any placed bid has to exceed the current highest placed bid by at least `bid increment`
+- Bids can be placed only on auctions in the `ACTIVE` or `STARTED` states
+- Tied bids are ordered by placement time
+- A rejected bid must not affect auction state
+
+## Proxy Bid
+A Proxy Bid represents a bidder’s intent to automatically place bids on their behalf up to a maximum amount.
+
+A proxy bid is not itself a bid, but a standing instruction that may result in one or more system-generated bids.
+
+### Characteristics & Invariants
+Same as normal Bids but with some additional characteristics:
+- Has maximum bid amount
+- Said maximum amount has to be higher than current highest placed bid
+- At most one proxy bid is allowed by bidder per auction
+- A proxy bid never exceeds its maximum amount
+- Must respect the auction's `bid increment`
+- Evaluated deterministically to ensure fairness
+
+### Behavior
+<!-- TODO -->
+
+### Notes
+- The internal bidding algorithm is an implementation detail and may evolve without affecting domain guarantees
+
+# Persistence Model
+
+# API & External Interfaces
+
+# Workflows & Use-Case Flows
+
+# Events & Message Flows
+
+# Concurrency & Consistence Model
+
+# Resilience & Failure Handling
+
+# Setup & Installation
