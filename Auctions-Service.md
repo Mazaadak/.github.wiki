@@ -96,7 +96,69 @@ Same as normal Bids but with some additional characteristics:
 ### Notes
 - The internal bidding algorithm is an implementation detail and may evolve without affecting domain guarantees
 
-# Persistence Model
+# ERD
+## Diagram
+```mermaid
+    erDiagram
+    AUCTION ||--o{ BID : "has"
+    AUCTION ||--o{ PROXY_BID : "has"
+    AUCTION ||--|| BID : "highest_bid"
+
+    AUCTION {
+        UUID id PK
+        UUID product_id
+        UUID seller_id
+        string title
+        decimal starting_price
+        decimal reserve_price
+        decimal bid_increment
+        Bid highest_bid
+        datetime start_time
+        datetime end_time
+        string status
+        UUID idempotency_key
+        boolean deleted
+    }
+
+    BID {
+        UUID id PK
+        UUID auction_id FK
+        UUID bidder_id
+        decimal amount
+        string idempotency_key
+        datetime created_at
+    }
+
+    PROXY_BID {
+        UUID id PK
+        UUID auction_id FK
+        UUID bidder_id
+        decimal max_amount
+        datetime created_at
+        datetime updated_at
+    }
+
+    IDEMPOTENCY_RECORD {
+        UUID idempotency_key PK
+        boolean processed
+    }
+    
+    OUTBOX_EVENT {
+        UUID id PK
+        string aggregate_type
+        string event_type
+        text payload
+        boolean published
+        datetime created_at
+    }
+
+```
+
+## Notes
+- Auctions persist a reference to the current highest bid for efficient access
+- Bids are immutable and append-only
+- Soft deletion is used for auctions
+- Auctions and bids store idempotency keys which are used to get their associated records from the Idempotency Records table to enforce idempotency
 
 # API & External Interfaces
 
