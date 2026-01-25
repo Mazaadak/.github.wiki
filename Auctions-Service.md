@@ -1,15 +1,15 @@
-# Overview
+# 1. Overview
 The auctions service is responsible for handling all auction/bidding-related operations in the Mazadak platform.
 
-# Domain Model
+# 2. Domain Model
 This service models time-bound auctions where users place bids to compete. 
 
 The core domain concepts are **Auction**, **Bid**, and **Proxy Bid**.
 
-## Auction
+## 2.1 Auction
 An auction represents a listing that accepts bids within a specified time window.
 
-### Characteristics & Invariants
+### 2.1.1 Characteristics & Invariants
 - Owned by a single seller
 - Listed for a single product
 - Has a scheduled start and end time
@@ -22,7 +22,7 @@ An auction represents a listing that accepts bids within a specified time window
 - Any subsequent bid must exceed the previous highest bid by at least `bid increment`
 - If a reserve price is specified, no bidder will win the auction unless their bid meets or exceeds that reserve price
 
-### Auction States & Lifecycle
+### 2.1.2 Auction States & Lifecycle
 **States:**
 
 | State | What it Models |
@@ -58,14 +58,14 @@ Once an auction reaches the `ENDED` state, it enters the Auction Checkout Workfl
 The terminal states (`CANCELLED`, `COMPLETED`, and `INVALID`) are final and cannot transition to any other state.
 
 
-### Notes
+### 2.1.3 Notes
 - The auction lifecycle is system-enforced and cannot be bypassed by client input
 - `ACTIVE` auctions are locked in this state until their end time to provide fairness guarantees for bidders and disallow seller-side manipulation
 
-## Bid
+## 2.2 Bid
 A Bid represents a monetary offer placed by a user on an auction.
 
-### Characteristics & Invariants
+### 2.2.1 Characteristics & Invariants
 - Belongs to exactly one auction
 - Belongs to exactly one bidder
 - Has a monetary value and a timestamp
@@ -75,12 +75,12 @@ A Bid represents a monetary offer placed by a user on an auction.
 - Tied bids are ordered by placement time
 - A rejected bid must not affect auction state
 
-## Proxy Bid
+## 2.3 Proxy Bid
 A Proxy Bid represents a bidder’s intent to automatically place bids on their behalf up to a maximum amount.
 
 A proxy bid is not itself a bid, but a standing instruction that may result in one or more system-generated bids.
 
-### Characteristics & Invariants
+### 2.3.1 Characteristics & Invariants
 Same as normal Bids but with some additional characteristics:
 - Has maximum bid amount
 - Said maximum amount has to be higher than current highest placed bid
@@ -89,14 +89,14 @@ Same as normal Bids but with some additional characteristics:
 - Must respect the auction's `bid increment`
 - Evaluated deterministically to ensure fairness
 
-### Behavior
+### 2.3.2 Behavior
 <!-- TODO -->
 
-### Notes
+### 2.3.3 Notes
 - The internal bidding algorithm is an implementation detail and may evolve without affecting domain guarantees
 
-# ERD
-## Diagram
+# 3. ERD
+## 3.1 Diagram
 ```mermaid
     erDiagram
     AUCTION ||--o{ BID : "has"
@@ -153,16 +153,16 @@ Same as normal Bids but with some additional characteristics:
 
 ```
 
-## Notes
+## 3.2 Notes
 - Auctions persist a reference to the current highest bid for efficient access
 - Bids are immutable and append-only
 - Soft deletion is used for auctions
 - Auctions and bids store idempotency keys which are used to get their associated records from the Idempotency Records table to enforce idempotency
 
-# API
+# 4. API
 The Auctions Service exposes RESTful APIs for managing auctions, bids, and proxy bids. All endpoints return JSON responses and follow REST conventions.
 
-## Auctions API
+## 4.1 Auctions API
 **Endpoints Summary:**
 | Method | Path                             | Responsibility                        |
 | ------ | -------------------------------- | ------------------------------------- |
@@ -178,7 +178,7 @@ The Auctions Service exposes RESTful APIs for managing auctions, bids, and proxy
 | GET    | `/auctions/exists/{productId}`   | Check if auction exists for product   |
 | POST   | `/auctions/{auctionId}/restore`  | Undoes auction deletion               |
 
-## Bids API
+## 4.2 Bids API
 **Endpoints Summary:**
 | Method | Path                                 | Responsibility            |
 | ------ | ------------------------------------ | ------------------------- |
@@ -187,7 +187,7 @@ The Auctions Service exposes RESTful APIs for managing auctions, bids, and proxy
 | GET    | `/auctions/{auctionId}/bids/highest` | Get highest bid for an auction |
 | GET    | `/auctions/bidder/{bidderId}/bids`   | Retrieve bids by bidder   |
 
-## Proxy Bids API
+## 4.3 Proxy Bids API
 **Endpoints Summary:**
 | Method | Path                                          | Responsibility             |
 | ------ | --------------------------------------------- | -------------------------- |
@@ -195,33 +195,33 @@ The Auctions Service exposes RESTful APIs for managing auctions, bids, and proxy
 | GET    | `/auctions/{auctionId}/proxy-bids/{bidderId}` | Retrieve proxy bid         |
 | DELETE | `/auctions/{auctionId}/proxy-bids/{bidderId}` | Delete proxy bid           |
 
-## Idempotency Handling
+## 4.4 Idempotency Handling
 Some endpoints require a header `Idempotency-Key`, which is used to ensure idempotent operations.
 
-## Security
+## 4.5 Security
 The Auctions Service does not perform authentication and trusts upstream identity propagation (see [API Gateway](<!-- TODO -->)).
 
 Authorization uses the `X-User-Id` header the API Gateway attaches to the request for resource ownership enforcement.
 
-## Error Handling
+## 4.6 Error Handling
 Errors are returned using `application/problem+json`, mapped using Spring's `ProblemDetails` objects.
 
-# Cross-Service Workflows
-## Auction Checkout Workflow 
+# 5. Cross-Service Workflows
+## 5.1 Auction Checkout Workflow 
 This workflow is owned by the [Orders Service](<!-- TODO -->). 
 
 The Auctions Service's participation in the workflow is as follows:  
 - Publishes the event `AuctionEndedEvent` that triggers the Orders Service to start the workflow
 - Provides auction top bidders info sorted by bid amount (descending), and timestamp (ascending).
 
-## Listing Creation Workflow
+## 5.2 Listing Creation Workflow
 This workflow is owned by the [Product Catalog](<!-- TODO -->).
 
 The Auctions Service's participation in the workflow is as follows:
 - The `POST /auctions` endpoint is called to create an auction record in the auctions service
 - If the workflow fails, this action is compensated for by calling the `DELETE /auctions/{id}` endpoint
 
-## Listing Deletion Workflow
+## 5.3 Listing Deletion Workflow
 This workflow is owned by the [Product Catalog](<!-- TODO -->).
 
 The Auctions Service's participation in the workflow is as follows:
@@ -229,15 +229,15 @@ The Auctions Service's participation in the workflow is as follows:
 - The `DELETE /auctions/{id}` endpoint is called to delete said auction record
 - If the workflow fails, this action is compensated for by calling the `POST /auctions/{auctionId}/restore` endpoint
 
-# Events & Messaging
+# 6. Events & Messaging
 All events are emitted using the transactional outbox pattern.
 
-## Published Events
+## 6.1 Published Events
 - `AuctionStartedEvent`: This event is published when an auction's start date arrives.
 - `AuctionEndedEvent`: This event is published when an auction's end date arrives. It also starts the auction checkout workflow.
 - `AuctionDeletedEvent`: This event is published when an auction is deleted.
 
-## Consumed Events
+## 6.2 Consumed Events
 - `AuctionInvalidEvent`: This event is published by the [Orders Service](<!-- TODO -->) whenever the auction checkout workflow fails. The Auctions Service moves the associated auction to the `INVALID` state
 - `AuctionCompletedEvent`: This event is published by the [Orders Service](<!-- TODO -->) whenever the auction checkout workflow succeeds. The Auctions Service moves the associated auction to the `COMPLETED` state
 
@@ -249,8 +249,8 @@ The product catalog consumes auction ended event to remove that lock
 The product catalog consumes auction deleted event to remove the associated auction reference from the listing 
 -->
 
-# Concurrency Handling
+# 7. Concurrency Handling
 <!-- TODO Describe concurrency guarantees for bidding and proxy bidding -->
 
-# Setup & Installation
+# 8. Setup & Installation
 <!-- TODO Local development, configuration, and dependencies -->
