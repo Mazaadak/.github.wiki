@@ -272,7 +272,7 @@ The product catalog consumes auction deleted event to remove the associated auct
 # 7. Concurrency Handling
 ## 7.1 Locking Strategy
 
-**Pessimistic Write Locking** is applied when retrieving auctions for modification through the `findByIdForUpdate()` repository method. This acquires an exclusive database-level lock that:
+**Pessimistic Write Locking** is applied when retrieving auctions for modification through the `AuctionRepository::findByIdForUpdate()` repository method. This acquires an exclusive database-level lock that:
 - Prevents concurrent transactions from reading or modifying the same auction until the lock is released
 - Ensures only one bid can be processed at a time per auction
 - Eliminates race conditions where multiple bids could violate the `bid increment` rule
@@ -297,7 +297,7 @@ Bid placement, proxy bid evaluation, and related auction updates occur within a 
 
 ## 7.3 Notes
 
-**Indexes:** Strategic indexes on `(auction_id, amount DESC, created_at ASC)` optimize the frequent queries for highest bids and proxy bid evaluation, reducing lock contention by minimizing query execution time.
+**Indexes:** Strategic indexes on `(auction_id, amount DESC, created_at ASC)` in the `bids` table optimize the frequent queries for highest bids and proxy bid evaluation, reducing lock contention by minimizing query execution time.
 
 # 8. Setup & Installation
 <!-- TODO Local development, configuration, and dependencies -->
