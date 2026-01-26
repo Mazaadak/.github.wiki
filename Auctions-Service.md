@@ -78,7 +78,7 @@ A Bid represents a monetary offer placed by a user on an auction.
 ## 2.3 Proxy Bid
 A Proxy Bid represents a bidder’s intent to automatically place bids on their behalf up to a maximum amount.
 
-A proxy bid is not itself a bid, but a standing instruction that may result in one or more system-generated bids.
+A Proxy bid is not itself a bid, but a standing instruction that may result in one or more system-generated bids.
 
 ### 2.3.1 Characteristics & Invariants
 Same as normal Bids but with some additional characteristics:
@@ -90,7 +90,27 @@ Same as normal Bids but with some additional characteristics:
 - Evaluated deterministically to ensure fairness
 
 ### 2.3.2 Behavior
-<!-- TODO -->
+When a manual/proxy bid is placed or a proxy bid is updated, the system immediately evaluates it against the current auction state and competing proxy bids. The main rule is that a proxy bid always places the minimum valid bid to become the highest bidder.
+
+**Initial Placement:**
+- If no other bids exist, the proxy bid places an automatic bid at `starting price + bid increment`.
+- If other bids exist, it places a bid at the current highest bid plus `bid increment`, up to its maximum amount.
+- The proxy bid only places the minimum necessary bid to become the highest bidder.
+
+**Automatic Bidding:**
+- When a competing manual bid or proxy bid is placed/updated, the system checks if any proxy bids can respond.
+- If the new bid amount plus `bid increment` is within the proxy bid's maximum, an automatic counter-bid is placed.
+- The counter-bid amount is set to the competing bid plus `bid increment`.
+
+**Proxy bids Competition:**
+- When two proxy bids compete, they incrementally raise each other until one reaches its maximum.
+- The proxy bid with the higher maximum wins, placing a bid at the losing proxy's maximum plus `bid increment`.
+- If both proxy bids have equal maximums, the one placed first (earlier timestamp) wins at that maximum amount.
+
+**Termination:**
+- A proxy bid stops placing automatic bids once its maximum amount is reached or exceeded.
+- It remains in the system but becomes inactive until updated with a higher maximum or deleted.
+- Updating a proxy bid's maximum triggers re-evaluation against the current auction state.
 
 ### 2.3.3 Notes
 - The internal bidding algorithm is an implementation detail and may evolve without affecting domain guarantees
@@ -250,7 +270,34 @@ The product catalog consumes auction deleted event to remove the associated auct
 -->
 
 # 7. Concurrency Handling
-<!-- TODO Describe concurrency guarantees for bidding and proxy bidding -->
+## 7.1 Locking Strategy
+
+**Pessimistic Write Locking** is applied when retrieving auctions for modification through the `findByIdForUpdate()` repository method. This acquires an exclusive database-level lock that:
+- Prevents concurrent transactions from reading or modifying the same auction until the lock is released
+- Ensures only one bid can be processed at a time per auction
+- Eliminates race conditions where multiple bids could violate the `bid increment` rule
+
+**Design Rationale:** 
+
+Pessimistic locking was chosen because:
+- Bid placement is inherently a modification operation where conflicts are the norm, not the exception
+- Ensuring bid rules (increments, reserve prices) are enforced atomically is more critical than maximizing concurrent writes
+- Locks are acquired upfront rather than discovering conflicts at commit time, reducing retry complexity
+
+## 7.2 Transaction Boundaries
+
+**Single Transaction Scope:**
+
+Bid placement, proxy bid evaluation, and related auction updates occur within a single database transaction. This guarantees:
+- Atomic state changes across multiple entities (auction, bids, proxy bids)
+- Consistent event generation through the transactional outbox pattern
+- No partial updates if any validation or business rule fails
+
+**Scheduled Jobs:** Auction state transitions (e.g., SCHEDULED → STARTED, ACTIVE → ENDED) are processed by scheduled jobs that process each auction in a **separate transaction** to limit lock duration and prevent cascading failures
+
+## 7.3 Notes
+
+**Indexes:** Strategic indexes on `(auction_id, amount DESC, created_at ASC)` optimize the frequent queries for highest bids and proxy bid evaluation, reducing lock contention by minimizing query execution time.
 
 # 8. Setup & Installation
 <!-- TODO Local development, configuration, and dependencies -->
