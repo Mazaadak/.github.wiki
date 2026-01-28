@@ -270,13 +270,15 @@ The Product Catalog Service's participation in the workflow is as follows:
 
 # 6. Events & Messaging
 ## 6.1 Published Events
-- This service emits no events.
+This service emits no events.
 
 ## 6.2 Consumed Events
-- `InventoryDeletedEvent`: This event is published by the [Inventory Service](<!-- TODO -->) whenever an inventory is deleted. The Product Catalog Service converts the associated product, using the `productId` attached to the `InventoryDeletedEvent` object, to be unlisted (set product's listing type to `NONE`).
-- `AuctionDeletedEvent`: This event is published by the [Auctions Service](<!-- TODO -->) whenever an auction is deleted. The Product Catalog Service removes the associated product, using the `productId` attached to the `AuctionDeletedEvent` object, to be unlisted (set product's listing type to `NONE`).
-- `AuctionStartedEvent`: This event is published by the [Auctions Service](<!-- TODO -->) whenever an auction starts. The Product Catalog Service creates a `ProductAuction` record to cache the auction state, which is used to lock deletion/modification to the associated product record.
-- `AuctionEndedEvent`: This event is published by the [Auctions Service](<!-- TODO -->) whenever an auction ends. The Product Catalog Service sets the associated `ProductAuction` record's `isActive` flag to be `false`, which unlocks deletion/modification to the product record.
+| Event | Source Service | Trigger | Product Catalog Service Action |
+| --- | --- | --- | --- |
+| `InventoryDeletedEvent` | [Inventory Service](<!-- TODO -->) | Inventory is deleted | Convert associated product to unlisted state (set product's listing type to `NONE`) |
+| `AuctionDeletedEvent` | [Auctions Service](<!-- TODO -->) | Auction is deleted | Convert associated product to unlisted state (set product's listing type to `NONE`) |
+| `AuctionStartedEvent` | [Auctions Service](<!-- TODO -->) | Auction starts | Create `ProductAuction` record to cache auction state and lock deletion/modification of product |
+| `AuctionEndedEvent` | [Auctions Service](<!-- TODO -->) | Auction ends | Set `ProductAuction` record's `isActive` flag to `false`, unlocking deletion/modification of product |
 
 # 7. Setup & Installation
 <!-- TODO Local development, configuration, and dependencies -->
