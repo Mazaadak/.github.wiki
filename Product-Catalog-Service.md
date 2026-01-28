@@ -111,15 +111,11 @@ A ProductImage represents a visual representation of a product.
         string type
         bigint category_id FK
         boolean is_deleted
-        datetime created_at
-        datetime updated_at
     }
 
     CATEGORY {
         bigint category_id PK
         string name
-        datetime created_at
-        datetime updated_at
     }
 
     PRODUCT_IMAGE {
@@ -128,8 +124,6 @@ A ProductImage represents a visual representation of a product.
         string image_uri
         boolean is_primary
         integer position
-        datetime created_at
-        datetime updated_at
     }
 
     PRODUCT_RATING {
@@ -138,8 +132,6 @@ A ProductImage represents a visual representation of a product.
         UUID user_id
         integer rating
         text review_text
-        datetime created_at
-        datetime updated_at
     }
 
     IDEMPOTENCY_RECORD {
@@ -147,8 +139,6 @@ A ProductImage represents a visual representation of a product.
         UUID product_id FK
         string request_hash
         string status
-        datetime created_at
-        datetime updated_at
     }
 
     PRODUCT_AUCTION {
@@ -156,8 +146,6 @@ A ProductImage represents a visual representation of a product.
         UUID product_id
         UUID auction_id
         boolean is_active
-        datetime created_at
-        datetime updated_at
     }
 
     OUTBOX_EVENT {
@@ -167,8 +155,6 @@ A ProductImage represents a visual representation of a product.
         string event_type
         text payload
         boolean processed
-        datetime created_at
-        datetime updated_at
     }
 ```
 
