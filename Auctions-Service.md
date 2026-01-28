@@ -253,13 +253,17 @@ The Auctions Service's participation in the workflow is as follows:
 All events are emitted using the transactional outbox pattern.
 
 ## 6.1 Published Events
-- `AuctionStartedEvent`: This event is published when an auction's start date arrives.
-- `AuctionEndedEvent`: This event is published when an auction's end date arrives. It also starts the auction checkout workflow.
-- `AuctionDeletedEvent`: This event is published when an auction is deleted.
+| Event | Trigger | Purpose |
+| --- | --- | --- |
+| `AuctionStartedEvent` | Auction's start date arrives | Notify other services that auction has started |
+| `AuctionEndedEvent` | Auction's end date arrives | Notify other services that auction has ended and trigger auction checkout workflow |
+| `AuctionDeletedEvent` | Auction is deleted | Notify other services that auction has been deleted |
 
 ## 6.2 Consumed Events
-- `AuctionInvalidEvent`: This event is published by the [Orders Service](<!-- TODO -->) whenever the auction checkout workflow fails. The Auctions Service moves the associated auction to the `INVALID` state
-- `AuctionCompletedEvent`: This event is published by the [Orders Service](<!-- TODO -->) whenever the auction checkout workflow succeeds. The Auctions Service moves the associated auction to the `COMPLETED` state
+| Event | Source Service | Trigger | Auctions Service Action |
+| --- | --- | --- | --- |
+| `AuctionInvalidEvent` | [Orders Service](<!-- TODO -->) | Auction checkout workflow fails | Move associated auction to `INVALID` state |
+| `AuctionCompletedEvent` | [Orders Service](<!-- TODO -->) | Auction checkout workflow succeeds | Move associated auction to `COMPLETED` state |
 
 <!-- 
 The product catalog consumes the auction started event to mark the auction as started, which disallows product edit/delete
