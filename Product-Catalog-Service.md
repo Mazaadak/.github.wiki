@@ -222,6 +222,9 @@ Errors are returned using `application/problem+json`, mapped using Spring's `Pro
 ## 5.1 Listing Creation Workflow
 This workflow is owned by the Product Catalog Service.
 
+**Trigger:**
+This workflow starts when the `POST /products/listings` endpoint is called.
+
 **Steps:**
 1. Validate seller has connected Stripe account
     - This happens by calling the `GET /api/onboarding/get-account/{sellerId}` endpoint from the payment service
@@ -240,6 +243,9 @@ This workflow is owned by the Product Catalog Service.
 
 ## 5.2 Listing Deletion Workflow
 This workflow is owned by the Product Catalog Service.
+
+**Trigger:**
+This workflow starts when the `DELETE /products/{productId}` endpoint is called.
 
 **Steps:**
 1. Fetch product to determine listing type
