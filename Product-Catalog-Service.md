@@ -220,45 +220,57 @@ Errors are returned using `application/problem+json`, mapped using Spring's `Pro
 # 5. Cross-Service Workflows
 
 ## 5.1 Listing Creation Workflow
-This workflow is owned by the Product Catalog Service.
+This workflow is owned by the Product Catalog Service and orchestrates the creation of product listings (auction or fixed-price).
 
 **Trigger:**
-This workflow starts when the `POST /products/listings` endpoint is called.
+Seller initiates listing creation via `POST /products/listings` endpoint
 
 **Steps:**
-1. Validate seller has connected Stripe account
-    - This happens by calling the `GET /api/onboarding/get-account/{sellerId}` endpoint from the payment service
-    - If no account is found, a `ResourceNotFound` exception will be thrown
-2. Validate product exists 
-3. Validate product is not deleted (`isDeleted` flag is `false`)
-4. Validate product has no existing listing
-    - Calls the `GET /auctions/exists/{productId}` endpoint from the auctions service to assert no auction exists that is associated with said product
-    - Calls the `GET /inventories/exists/{productId}` endpoint from the inventory service to assert no inventory for the product exists 
-5. Create listing based on type:
-   - **Auction:** Call `POST /auctions` endpoint in Auctions service (compensated by `DELETE /auctions/{id}`)
-   - **Fixed-Price:** Create inventory record in Inventory service and set product price (compensated by deleting inventory and resetting price)
-6. Set product type to `AUCTION` or `FIXED` (compensated by resetting to `NONE`)
+1. **Validate seller Stripe account** - Call `GET /api/onboarding/get-account/{sellerId}` from [Payment Service](<!-- TODO -->) to verify seller has connected payment account
+   - Throws `ResourceNotFoundException` if no account found
+2. **Validate product exists** - Verify product record exists in database
+3. **Validate product not deleted** - Assert product `isDeleted = false`
+4. **Validate no existing listing** - Ensure product has no active listing
+   - Call `GET /auctions/exists/{productId}` from [Auctions Service](<!-- TODO -->) to check for existing auction
+   - Call `GET /inventories/exists/{productId}` from [Inventory Service](<!-- TODO -->) to check for existing inventory
+5. **Create listing** - Based on listing type:
+   - **Auction:** Call `POST /auctions` in [Auctions Service](<!-- TODO -->)
+     - Compensated by: `DELETE /auctions/{id}`
+   - **Fixed-Price:** Call `POST /inventories` in [Inventory Service](<!-- TODO -->) and set product `price` field
+     - Compensated by: Calling `DELETE /inventories/{productId}` and resetting price to `null`
+6. **Update product type** - Set product `type = AUCTION` or `type = FIXED`
+   - Compensated by: Setting `type = NONE`
 
-**Idempotency:** Uses workflow ID pattern `listing-creation-{productId}-{idempotencyKey}`
+**Compensation:**
+Uses Temporal Saga pattern to execute compensating actions in reverse order when failures occur. Failed listing creation results in product remaining in `NONE` state.
+
+**Idempotency:**
+Uses workflow ID pattern: `listing-creation-{productId}-{idempotencyKey}`
 
 ## 5.2 Listing Deletion Workflow
-This workflow is owned by the Product Catalog Service.
+This workflow is owned by the Product Catalog Service and orchestrates the deletion of product listings.
 
 **Trigger:**
-This workflow starts when the `DELETE /products/{productId}` endpoint is called.
+Seller initiates listing deletion via `DELETE /products/{productId}` endpoint
 
 **Steps:**
-1. Fetch product to determine listing type
-2. Delete associated listing based on type:
-   - **Auction:** Call `DELETE /auctions/{id}` endpoint (compensated by the `POST /auctions/{auctionId}/restore` endpoint)
-   - **Fixed-Price:** Delete inventory record using the `DELETE  /inventories/{productId}` (compensated by restore using the `POST /auctions/{auctionId}/restore`)
-3. Soft-delete product record (set `isDeleted` flag to `true`)
+1. **Fetch product** - Retrieve product record to determine listing `type`
+2. **Delete listing** - Based on listing type:
+   - **Auction:** Call `DELETE /auctions/{auctionId}` in [Auctions Service](<!-- TODO -->)
+     - Compensated by: `POST /auctions/{auctionId}/restore`
+   - **Fixed-Price:** Call `DELETE /inventories/{productId}` in [Inventory Service](<!-- TODO -->)
+     - Compensated by: `POST /inventories/{productId}/restore`
+3. **Soft-delete product** - Set product `isDeleted = true`
+
+**Compensation:**
+Uses Temporal Saga pattern to execute compensating actions in reverse order when failures occur.
 
 ## 5.3 Fixed-Price Checkout Workflow
 This workflow is owned by the [Orders Service](<!-- TODO -->).
 
-The Product Catalog Service's participation in the workflow is as follows:
-- Product information (price, title, description, images) is used when creating orders from cart items
+**Product Catalog Service Participation:**
+- Product information (`price`, `title`, `description`, `productId`, `sellerId`) is retrieved via `POST /products/batch` endpoint when creating orders from cart items
+- Product data is captured at order creation time to preserve historical accuracy
 
 # 6. Events & Messaging
 ## 6.1 Published Events
