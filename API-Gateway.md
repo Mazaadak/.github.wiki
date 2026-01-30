@@ -74,7 +74,7 @@ The gateway allows cross-origin requests from browser clients:
 # 4. Resilience Patterns
 The gateway applies circuit breaking, retry, and timeout patterns to all routes for fault tolerance. These patterns protect the platform from cascading failures when downstream services are unhealthy.
 
-**Note**: Thresholds are tuned conservatively for development and will be revisited for production traffic patterns.
+**Note**: Thresholds are temporary and are tuned conservatively for development purposes only.
 
 ## 4.1 Circuit Breaker
 Uses Resilience4j to prevent repeated calls to failing services.
