@@ -5,15 +5,7 @@ The Notifications service delivers transactional emails to users. Unlike other s
 - Stateless: No database, no persistence layer
 - Event-driven: Consumes events from Kafka topics
 - Template-based: Renders HTML emails using Thymeleaf
-- Asynchronous: Email sending doesn't block event processing
 - REST client: Fetches user data from other services via OpenFeign
-
-**Tech stack:**
-- Spring Boot 3.5.6 (Java 21)
-- Spring Cloud Stream with Kafka
-- Spring Mail
-- Thymeleaf templating engine
-- MailDev for local SMTP
 
 # 2. Email Templates
 All email content is rendered using Thymeleaf templates stored in `src/main/resources/templates/`. Templates receive dynamic data from events and external service calls.
@@ -25,7 +17,7 @@ All email content is rendered using Thymeleaf templates stored in `src/main/reso
 | `auctionCheckoutStartedEmail` | Winner checkout reminder |
 | `checkoutSuccessfulEmail` | Order confirmation |
 
-# 3. Cross-Service Workflows & Scenarios
+# 3. Trigger Flows & Scenarios
 The Notifications service participates in workflows by sending emails at key lifecycle points.
 
 ## 3.1 User Authentication Flows
@@ -49,6 +41,6 @@ This service publishes no events.
 | `AuctionCheckoutStartedEvent` | [Auctions Service](<!-- TODO -->) | Winner checkout initiated | Remind winner to checkout |
 | `CheckoutSuccessfulEvent` | [Orders Service](<!-- TODO -->) | Order completed | Send order confirmation |
 
-All events are consumed via Spring Cloud Stream function bindings defined in `NotificationConfig.java`. Email sending is asynchronous to avoid blocking event consumption.
+All events are consumed via Spring Cloud Stream function bindings defined in `NotificationConfig.java`.
 
 # 5. Setup & Installation
