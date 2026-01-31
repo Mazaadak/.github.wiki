@@ -67,17 +67,17 @@ An Order represents a purchase transaction initiated by a buyer.
    - Payment intent is cancelled if created but not authorized
 
 ### 2.1.4 Notes
-- Orders are orchestrated through Temporal workflows that handle complex checkout logic with compensation (see [Cross-Service Workflows Section](<!-- TODO -->))
-- The order lifecycle is tightly coupled with payment processing through Stripe (See [Payment Service](<!-- TODO -->))
-- Fixed-price orders require coordination with the [Inventory service](<!-- TODO -->) for stock reservation
-- Auction orders require coordination with the [Auctions service](<!-- TODO -->) for winner selection
+- Orders are orchestrated through Temporal workflows that handle complex checkout logic with compensation (see [Cross-Service Workflows Section](#5-cross-service-workflows))
+- The order lifecycle is tightly coupled with payment processing through Stripe (See [Payment Service](https://github.com/Mazaadak/.github/wiki/Payment-Service))
+- Fixed-price orders require coordination with the [Inventory service](https://github.com/Mazaadak/.github/wiki/Inventory-Service) for stock reservation
+- Auction orders require coordination with the [Auctions service](https://github.com/Mazaadak/.github/wiki/Auctions-Service) for winner selection
 
 ## 2.2 OrderItem
 An OrderItem represents a single product within an order.
 
 ### 2.2.1 Characteristics & Invariants
 - Belongs to exactly one order
-- References a product from the [Product Catalog service](<!-- TODO -->)
+- References a product from the [Product Catalog service](https://github.com/Mazaadak/.github/wiki/Product-Catalog-Service)
 - Has a seller (the owner of the product being sold)
 - Has a unit price (captured at time of order creation)
 - Has a quantity (number of units purchased)
@@ -169,7 +169,7 @@ The Orders Service exposes RESTful APIs for managing orders and checkout workflo
 The checkout endpoint requires an `Idempotency-Key` header to ensure safe retries and prevent duplicate orders.
 
 ## 4.3 Security
-The Orders Service does not perform authentication and trusts upstream identity propagation (see [API Gateway](<!-- TODO -->)).
+The Orders Service does not perform authentication and trusts upstream identity propagation (see [API Gateway](https://github.com/Mazaadak/.github/wiki/API-Gateway)).
 
 Authorization uses the `X-User-Id` header that the API Gateway attaches to the request for resource ownership enforcement. Buyers can only access their own orders.
 
@@ -187,30 +187,30 @@ Buyer initiates checkout via `POST /orders/checkout` endpoint
 **Steps:**
 1. **Deactivate cart** - Call `POST /carts/deactivate` to lock the cart and prevent modifications during checkout
    - Compensated by: `POST /carts/activate`
-2. **Get cart** - Retrieve cart items from [Cart Service](<!-- TODO -->) via `GET /carts`
+2. **Get cart** - Retrieve cart items from [Cart Service](https://github.com/Mazaadak/.github/wiki/Cart-Service) via `GET /carts`
 3. **Create order** - Create order record with `status = PENDING` and `payment_status = PENDING`, populated with items from cart
    - Compensated by: Setting order status to `FAILED`
 4. **Validate amount** - Assert total amount does not exceed payment processing limit of $999,999
-5. **Reserve inventory** - Reserve stock for all cart items via [Inventory Service](<!-- TODO -->) by calling the `POST /inventories/reservations` endpoint.
+5. **Reserve inventory** - Reserve stock for all cart items via [Inventory Service](https://github.com/Mazaadak/.github/wiki/Inventory-Service) by calling the `POST /inventories/reservations` endpoint.
    - Compensated by: Releasing inventory reservations (calls the `POST /inventories/reservations/release` endpoint)
 6. **Wait for payment intent creation** - Workflow pauses up to 15 minutes, waiting for the `intentCreated` signal
 7. **Associate payment intent** - Store Stripe `payment_intent_id` and `client_secret` with order
 8. **Wait for payment authorization** - Workflow pauses up to 15 minutes, waiting for the `paymentAuthorized` signal
 9. **Update payment status** - Set order `payment_status = AUTHORIZED`
-10. **Confirm inventory reservations** - Convert temporary inventory reservations to permanent stock reduction via [Inventory Service](<!-- TODO -->) by calling the `POST /inventories/reservations/confirm` endpoint.
-11. **Capture payment** - Capture the authorized payment via [Payment Service](<!-- TODO -->) by calling the `POST /api/payments/{orderId}/capture` endpoint.
+10. **Confirm inventory reservations** - Convert temporary inventory reservations to permanent stock reduction via [Inventory Service](https://github.com/Mazaadak/.github/wiki/Inventory-Service) by calling the `POST /inventories/reservations/confirm` endpoint.
+11. **Capture payment** - Capture the authorized payment via [Payment Service](https://github.com/Mazaadak/.github/wiki/Payment-Service) by calling the `POST /api/payments/{orderId}/capture` endpoint.
     - Compensated by: Refunding the payment by calling the `POST /api/payments/refund` endpoint.
 12. **Update payment status** - Set order `payment_status = CAPTURED`
-13. **Clear cart** - Remove all items from buyer's cart via [Cart Service](<!-- TODO -->) by calling the `POST /carts/clear` endpoint.
-14. **Activate cart** - Reactivate the cart via [Cart Service](<!-- TODO -->) by calling the `POST /carts/activate` endpoint.
-15. **Send notifications** - Emit `CheckoutSuccessfulEvent` to [Notifications Service](<!-- TODO -->)
+13. **Clear cart** - Remove all items from buyer's cart via [Cart Service](https://github.com/Mazaadak/.github/wiki/Cart-Service) by calling the `POST /carts/clear` endpoint.
+14. **Activate cart** - Reactivate the cart via [Cart Service](https://github.com/Mazaadak/.github/wiki/Cart-Service) by calling the `POST /carts/activate` endpoint.
+15. **Send notifications** - Emit `CheckoutSuccessfulEvent` to [Notifications Service](https://github.com/Mazaadak/.github/wiki/Notifications-Service)
 16. **Complete order** - Set order `status = COMPLETED`
 
 **Signals:**
 | Signal | Sender | Purpose |
 | --- | --- | --- |
-| `intentCreated` | [Payment Service](<!-- TODO -->) | Notifies workflow that Stripe PaymentIntent has been created |
-| `paymentAuthorized` | [Payment Service](<!-- TODO -->) | Notifies workflow that payment has been authorized |
+| `intentCreated` | [Payment Service](https://github.com/Mazaadak/.github/wiki/Payment-Service) | Notifies workflow that Stripe PaymentIntent has been created |
+| `paymentAuthorized` | [Payment Service](https://github.com/Mazaadak/.github/wiki/Payment-Service) | Notifies workflow that payment has been authorized |
 | `cancelCheckout` | Buyer (via frontend) | Cancels the ongoing checkout process |
 
 **Compensation:** 
@@ -227,14 +227,14 @@ Uses workflow ID pattern: `fixed-price-checkout-{idempotencyKey}`
 This workflow is owned by the Orders Service and handles checkout for auction winners. It iterates through winning bidders in descending order (highest bid first) until one successfully completes checkout.
 
 **Trigger:** 
-`AuctionEndedEvent` consumed from [Auctions Service](<!-- TODO -->)
+`AuctionEndedEvent` consumed from [Auctions Service](https://github.com/Mazaadak/.github/wiki/Auctions-Service)
 
 **Steps (per bidder):**
 1. **Create order** - Create order record with `status = PENDING` and `payment_status = PENDING` for the bidder with their bid amount as `total_amount`
    - Compensated by: Setting order status to `CANCELLED`
 2. **Validate amount** - Assert bid amount does not exceed payment processing limit of $999,999
-3. **Fetch user email** - Retrieve bidder's email from [User Service](<!-- TODO -->) by calling the `GET /users/{user-id}` endpoint
-4. **Notify winner** - Emit `AuctionCheckoutStartedEvent` to [Notifications Service](<!-- TODO -->) with checkout URL
+3. **Fetch user email** - Retrieve bidder's email from [Users Service](https://github.com/Mazaadak/.github/wiki/Users-Service) by calling the `GET /users/{user-id}` endpoint
+4. **Notify winner** - Emit `AuctionCheckoutStartedEvent` to [Notifications Service](https://github.com/Mazaadak/.github/wiki/Notifications-Service) with checkout URL
    - Compensated by: Emitting `AuctionCheckoutFailedEvent`
 5. **Wait for shipping address** - Workflow pauses up to 24 hours, waiting for the `submitShippingAddress` signal
 6. **Set order address** - Store the provided shipping address with order
@@ -242,23 +242,23 @@ This workflow is owned by the Orders Service and handles checkout for auction wi
 8. **Associate payment intent** - Store Stripe `payment_intent_id` and `client_secret` with order
 9. **Wait for payment authorization** - Workflow pauses up to 15 minutes, waiting for the `paymentAuthorized` signal
 10. **Update payment status** - Set order `payment_status = AUTHORIZED`
-11. **Capture payment** - Capture the authorized payment via [Payment Service](<!-- TODO -->) by calling the `POST /api/payments/{orderId}/capture` endpoint
+11. **Capture payment** - Capture the authorized payment via [Payment Service](https://github.com/Mazaadak/.github/wiki/Payment-Service) by calling the `POST /api/payments/{orderId}/capture` endpoint
     - Compensated by: Refunding the payment by calling the `POST /api/payments/refund` endpoint
 12. **Update payment status** - Set order `payment_status = CAPTURED`
-13. **Emit auction completed event** - Emit `AuctionCompletedEvent` to [Auctions Service](<!-- TODO -->) with auction ID and order ID
-14. **Send notifications** - Emit `CheckoutSuccessfulEvent` to [Notifications Service](<!-- TODO -->)
+13. **Emit auction completed event** - Emit `AuctionCompletedEvent` to [Auctions Service](https://github.com/Mazaadak/.github/wiki/Auctions-Service) with auction ID and order ID
+14. **Send notifications** - Emit `CheckoutSuccessfulEvent` to [Notifications Service](https://github.com/Mazaadak/.github/wiki/Notifications-Service)
 15. **Complete order** - Set order `status = COMPLETED`
 
 **Signals:**
 | Signal | Sender | Purpose |
 | --- | --- | --- |
 | `submitShippingAddress` | Winner (via `POST /orders/checkout/{orderId}/address`) | Provides shipping address for delivery |
-| `intentCreated` | [Payment Service](<!-- TODO -->) | Notifies workflow that Stripe PaymentIntent has been created |
-| `paymentAuthorized` | [Payment Service](<!-- TODO -->) | Notifies workflow that payment has been authorized |
+| `intentCreated` | [Payment Service](https://github.com/Mazaadak/.github/wiki/Payment-Service) | Notifies workflow that Stripe PaymentIntent has been created |
+| `paymentAuthorized` | [Payment Service](https://github.com/Mazaadak/.github/wiki/Payment-Service) | Notifies workflow that payment has been authorized |
 | `cancelCheckout` | Winner (via `POST /orders/checkout/{orderId}/cancel`) | Cancels the ongoing checkout process |
 
 **Bidder Fallback:** 
-If a bidder times out, cancels, or fails checkout, the workflow resets its state and processes the next highest bidder. This continues until a bidder successfully completes checkout or all bidders are exhausted. If all bidders fail, the workflow emits `AuctionInvalidEvent` to [Auctions Service](<!-- TODO -->), transitioning the auction to the `INVALID` state.
+If a bidder times out, cancels, or fails checkout, the workflow resets its state and processes the next highest bidder. This continues until a bidder successfully completes checkout or all bidders are exhausted. If all bidders fail, the workflow emits `AuctionInvalidEvent` to [Auctions Service](https://github.com/Mazaadak/.github/wiki/Auctions-Service), transitioning the auction to the `INVALID` state.
 
 **Compensation:** 
 Uses Temporal Saga pattern to execute compensating actions in reverse order when failures occur. Failed checkout attempts for a bidder result in order status transitioning to `FAILED` before moving to the next bidder.
@@ -285,8 +285,8 @@ Uses workflow ID pattern: `auction-checkout-{auctionId}`
 ## 6.2 Consumed Events
 | Event | Source Service | Trigger | Orders Service Action |
 | --- | --- | --- | --- |
-| `AuctionEndedEvent` | [Auctions Service](<!-- TODO -->) | Auction end time reached | Start Auction Checkout Workflow with list of winning bidders |
-| `PaymentAuthorizedEvent` | [Payment Service](<!-- TODO -->) | Stripe webhook confirms payment authorization | Signal checkout workflow that payment has been authorized |
-| `IntentCreatedEvent` | [Payment Service](<!-- TODO -->) | Frontend creates PaymentIntent via Payment Service | Signal checkout workflow that PaymentIntent has been created |
+| `AuctionEndedEvent` | [Auctions Service](https://github.com/Mazaadak/.github/wiki/Auctions-Service) | Auction end time reached | Start Auction Checkout Workflow with list of winning bidders |
+| `PaymentAuthorizedEvent` | [Payment Service](https://github.com/Mazaadak/.github/wiki/Payment-Service) | Stripe webhook confirms payment authorization | Signal checkout workflow that payment has been authorized |
+| `IntentCreatedEvent` | [Payment Service](https://github.com/Mazaadak/.github/wiki/Payment-Service) | Frontend creates PaymentIntent via Payment Service | Signal checkout workflow that PaymentIntent has been created |
 
 # 7. Setup & Installation
