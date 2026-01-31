@@ -210,7 +210,7 @@ Some endpoints require an `Idempotency-Key` header, which is used to ensure idem
 The service uses request hashing to detect replay attacks with different payloads using the same idempotency key.
 
 ## 4.5 Security
-The Product Catalog Service does not perform authentication and trusts upstream identity propagation (see [API Gateway](<!-- TODO -->)).
+The Product Catalog Service does not perform authentication and trusts upstream identity propagation (see [API Gateway](https://github.com/Mazaadak/.github/wiki/API-Gateway)).
 
 Authorization uses the `X-User-Id` header the API Gateway attaches to the request for resource ownership enforcement.
 
@@ -226,17 +226,17 @@ This workflow is owned by the Product Catalog Service and orchestrates the creat
 Seller initiates listing creation via `POST /products/listings` endpoint
 
 **Steps:**
-1. **Validate seller Stripe account** - Call `GET /api/onboarding/get-account/{sellerId}` from [Payment Service](<!-- TODO -->) to verify seller has connected payment account
+1. **Validate seller Stripe account** - Call `GET /api/onboarding/get-account/{sellerId}` from [Payment Service](https://github.com/Mazaadak/.github/wiki/Payment-Service) to verify seller has connected payment account
    - Throws `ResourceNotFoundException` if no account found
 2. **Validate product exists** - Verify product record exists in database
 3. **Validate product not deleted** - Assert product `isDeleted = false`
 4. **Validate no existing listing** - Ensure product has no active listing
-   - Call `GET /auctions/exists/{productId}` from [Auctions Service](<!-- TODO -->) to check for existing auction
-   - Call `GET /inventories/exists/{productId}` from [Inventory Service](<!-- TODO -->) to check for existing inventory
+   - Call `GET /auctions/exists/{productId}` from [Auctions Service](https://github.com/Mazaadak/.github/wiki/Auctions-Service) to check for existing auction
+   - Call `GET /inventories/exists/{productId}` from [Inventory Service](https://github.com/Mazaadak/.github/wiki/Inventory-Service) to check for existing inventory
 5. **Create listing** - Based on listing type:
-   - **Auction:** Call `POST /auctions` in [Auctions Service](<!-- TODO -->)
+   - **Auction:** Call `POST /auctions` in [Auctions Service](https://github.com/Mazaadak/.github/wiki/Auctions-Service)
      - Compensated by: `DELETE /auctions/{id}`
-   - **Fixed-Price:** Call `POST /inventories` in [Inventory Service](<!-- TODO -->) and set product `price` field
+   - **Fixed-Price:** Call `POST /inventories` in [Inventory Service](https://github.com/Mazaadak/.github/wiki/Inventory-Service) and set product `price` field
      - Compensated by: Calling `DELETE /inventories/{productId}` and resetting price to `null`
 6. **Update product type** - Set product `type = AUCTION` or `type = FIXED`
    - Compensated by: Setting `type = NONE`
@@ -256,9 +256,9 @@ Seller initiates listing deletion via `DELETE /products/{productId}` endpoint
 **Steps:**
 1. **Fetch product** - Retrieve product record to determine listing `type`
 2. **Delete listing** - Based on listing type:
-   - **Auction:** Call `DELETE /auctions/{auctionId}` in [Auctions Service](<!-- TODO -->)
+   - **Auction:** Call `DELETE /auctions/{auctionId}` in [Auctions Service](https://github.com/Mazaadak/.github/wiki/Auctions-Service)
      - Compensated by: `POST /auctions/{auctionId}/restore`
-   - **Fixed-Price:** Call `DELETE /inventories/{productId}` in [Inventory Service](<!-- TODO -->)
+   - **Fixed-Price:** Call `DELETE /inventories/{productId}` in [Inventory Service](https://github.com/Mazaadak/.github/wiki/Inventory-Service)
      - Compensated by: `POST /inventories/{productId}/restore`
 3. **Soft-delete product** - Set product `isDeleted = true`
 
@@ -266,7 +266,7 @@ Seller initiates listing deletion via `DELETE /products/{productId}` endpoint
 Uses Temporal Saga pattern to execute compensating actions in reverse order when failures occur.
 
 ## 5.3 Fixed-Price Checkout Workflow
-This workflow is owned by the [Orders Service](<!-- TODO -->).
+This workflow is owned by the [Orders Service](https://github.com/Mazaadak/.github/wiki/Orders-Service).
 
 **Product Catalog Service Participation:**
 - Product information (`price`, `title`, `description`, `productId`, `sellerId`) is retrieved via `POST /products/batch` endpoint when creating orders from cart items
@@ -279,10 +279,10 @@ This service emits no events.
 ## 6.2 Consumed Events
 | Event | Source Service | Trigger | Product Catalog Service Action |
 | --- | --- | --- | --- |
-| `InventoryDeletedEvent` | [Inventory Service](<!-- TODO -->) | Inventory is deleted | Convert associated product to unlisted state (set product's listing type to `NONE`) |
-| `AuctionDeletedEvent` | [Auctions Service](<!-- TODO -->) | Auction is deleted | Convert associated product to unlisted state (set product's listing type to `NONE`) |
-| `AuctionStartedEvent` | [Auctions Service](<!-- TODO -->) | Auction starts | Create `ProductAuction` record to cache auction state and lock deletion/modification of product |
-| `AuctionEndedEvent` | [Auctions Service](<!-- TODO -->) | Auction ends | Set `ProductAuction` record's `isActive` flag to `false`, unlocking deletion/modification of product |
+| `InventoryDeletedEvent` | [Inventory Service](https://github.com/Mazaadak/.github/wiki/Inventory-Service) | Inventory is deleted | Convert associated product to unlisted state (set product's listing type to `NONE`) |
+| `AuctionDeletedEvent` | [Auctions Service](https://github.com/Mazaadak/.github/wiki/Auctions-Service) | Auction is deleted | Convert associated product to unlisted state (set product's listing type to `NONE`) |
+| `AuctionStartedEvent` | [Auctions Service](https://github.com/Mazaadak/.github/wiki/Auctions-Service) | Auction starts | Create `ProductAuction` record to cache auction state and lock deletion/modification of product |
+| `AuctionEndedEvent` | [Auctions Service](https://github.com/Mazaadak/.github/wiki/Auctions-Service) | Auction ends | Set `ProductAuction` record's `isActive` flag to `false`, unlocking deletion/modification of product |
 
 # 7. Setup & Installation
 <!-- TODO Local development, configuration, and dependencies -->
