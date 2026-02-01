@@ -143,7 +143,6 @@ The Cart Service uses `READ_COMMITTED` transaction isolation for all write opera
 ## 6.3 Notes
 - Read-only operations (`getCart`, `getCartItems`) use `@Transactional(readOnly = true)` for optimization
 - Cart item lookup is idempotent and safe for concurrent reads
-- Cart state transitions are simple and don't require distributed locking
 
 # 7. Setup & Installation
 <!-- TODO -->
