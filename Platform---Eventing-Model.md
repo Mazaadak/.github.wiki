@@ -1,5 +1,3 @@
-# Platform Eventing Model
-
 ## 1. Overview
 
 Mazadak uses **Kafka** with **Spring Cloud Stream** for asynchronous messaging between services. Events serve two primary purposes:
