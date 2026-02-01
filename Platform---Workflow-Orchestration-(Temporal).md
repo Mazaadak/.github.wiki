@@ -90,8 +90,6 @@ but in-flight workflows resume once it recovers.
 | Notifications | Fixed-Price Checkout, Auction Checkout | Event consumer (not activity) |
 
 ## 7. Limitations
-
 - **No cross-workflow transactions:** each workflow is independent
 - **Compensation is best-effort:** external side effects (emails sent, webhooks fired) cannot be undone
 - **Temporal dependency:** platform cannot process multi-service transactions if Temporal is down
-- **No nested sagas:** workflows do not invoke other workflows
