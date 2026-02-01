@@ -4,7 +4,7 @@
 
 ## Platform
 - [Eventing Model (Kafka)](Platform---Eventing-Model)
-- [Workflow Orchestration (Temporal)](Platform---Temporal)
+- [Workflow Orchestration (Temporal)](Platform---Workflow-Orchestration-(Temporal))
 - [Security Model](Platform---Security-Model)
 - [CI / CD](Platform---CI-CD)
 
