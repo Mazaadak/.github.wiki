@@ -1,5 +1,5 @@
 ## Mazadak
-- [What is Mazadak?](Mazadak---Overview)
+- [What is Mazadak?](https://github.com/Mazaadak/.github/wiki)
 - [System Architecture](Architecture---Overview)
 
 ## Platform
