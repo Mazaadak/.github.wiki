@@ -28,9 +28,9 @@ A User represents a platform account that can act as a buyer, seller, or both.
 | Enabled (`enabled = true`) | User with verified email who can fully use the platform |
 
 **Lifecycle:**
-1. User registers via `/users/register` → Account created with `enabled = false`
+1. User registers via `/users/register` - Account created with `enabled = false`
 2. OTP sent to user's email for verification
-3. User verifies OTP via `/users/verification` → Account transitions to `enabled = true`
+3. User verifies OTP via `/users/verification` - Account transitions to `enabled = true`
 4. Enabled user can login and use the platform
 
 ### 2.1.3 Notes
@@ -182,6 +182,110 @@ The Users Service exposes RESTful APIs for user management, authentication, addr
 | POST | `/auth/verify-otp` | Verify OTP for password reset |
 | POST | `/auth/reset-password` | Reset password with token |
 
+### 4.1.1 Login Flow
+```mermaid
+sequenceDiagram
+    participant Client
+    participant Gateway as API Gateway
+    participant UsersService as Users Service
+    participant DB as User Database
+    participant TokenStore as Token Store
+
+    Client->>Gateway: POST /auth/login<br/>{username, password}
+    Gateway->>UsersService: Forward request
+    
+    UsersService->>DB: Find user by username/email
+    DB-->>UsersService: User entity
+    
+    UsersService->>UsersService: Verify password (BCrypt)
+    UsersService->>UsersService: Check enabled status
+    
+    alt User not verified
+        UsersService-->>Client: 403 Forbidden<br/>{error: "EMAIL_NOT_VERIFIED"}
+    else User verified
+        UsersService->>UsersService: Generate JWT access token<br/>(15-60 min, HS384)
+        UsersService->>UsersService: Generate refresh token
+        UsersService->>TokenStore: Store refresh token<br/>(7 days expiration)
+        TokenStore-->>UsersService: Stored
+        
+        UsersService-->>Gateway: 200 OK<br/>{accessToken}<br/>Set-Cookie: refresh_token (HttpOnly)
+        Gateway-->>Client: Response unchanged
+    end
+```
+
+### 4.1.2 Logout Flow
+```mermaid
+sequenceDiagram
+    participant Client
+    participant Gateway as API Gateway
+    participant UsersService as Users Service
+    participant TokenStore as Token Store
+
+    Client->>Gateway: POST /auth/logout<br/>Cookie: refresh_token
+    Gateway->>UsersService: Forward request
+    
+    UsersService->>TokenStore: Delete refresh token
+    TokenStore-->>UsersService: Token invalidated
+    
+    UsersService-->>Gateway: 200 OK<br/>Set-Cookie: refresh_token (maxAge=0)
+    Gateway-->>Client: Response unchanged
+    
+    Note over Client: Refresh token cookie cleared<br/>Client should discard access token
+```
+
+### 4.1.3 Forgot Password Flow
+```mermaid
+sequenceDiagram
+    participant Client
+    participant Gateway as API Gateway
+    participant UsersService as Users Service
+    participant DB as User Database
+    participant TokenStore as Token Store
+    participant OutboxDB as Outbox Event Store
+    participant Notifications as Notifications Service
+
+    Client->>Gateway: POST /auth/forget-password<br/>{email}
+    Gateway->>UsersService: Forward request
+    
+    UsersService->>DB: Find user by email
+    DB-->>UsersService: User entity
+    
+    UsersService->>UsersService: Generate 6-digit OTP
+    UsersService->>TokenStore: Store OTP token<br/>(expiration time)
+    TokenStore-->>UsersService: Stored
+    
+    UsersService->>OutboxDB: Save ForgotPasswordEvent<br/>{email, otp}
+    OutboxDB-->>UsersService: Saved
+    
+    UsersService-->>Gateway: 200 OK
+    Gateway-->>Client: Response unchanged
+    
+    Note over OutboxDB,Notifications: Transactional outbox pattern
+    OutboxDB->>Notifications: Publish ForgotPasswordEvent
+    Notifications->>Notifications: Send password reset email with OTP
+    
+    Client->>Gateway: POST /auth/verify-otp<br/>{email, otp}
+    Gateway->>UsersService: Forward request
+    
+    UsersService->>TokenStore: Validate OTP<br/>(check expiration)
+    TokenStore-->>UsersService: Valid
+    
+    UsersService->>UsersService: Generate reset token (JWT)
+    UsersService-->>Gateway: 200 OK<br/>{accessToken: resetToken}
+    Gateway-->>Client: Response unchanged
+    
+    Client->>Gateway: POST /auth/reset-password<br/>{token, newPassword}
+    Gateway->>UsersService: Forward request
+    
+    UsersService->>UsersService: Validate reset token
+    UsersService->>DB: Update user password (BCrypt hash)
+    DB-->>UsersService: Updated
+    
+    UsersService->>UsersService: Generate new access & refresh tokens
+    UsersService-->>Gateway: 200 OK<br/>{accessToken}<br/>Set-Cookie: refresh_token
+    Gateway-->>Client: Response unchanged
+```
+
 ## 4.2 User Management API
 **Endpoints Summary:**
 | Method | Path | Responsibility |
@@ -197,6 +301,61 @@ The Users Service exposes RESTful APIs for user management, authentication, addr
 | GET | `/users/found/{user-id}` | Check if user exists |
 | GET | `/users/email/{user-id}` | Get user email by ID |
 | POST | `/users/change-password` | Change user password (authenticated) |
+
+### 4.2.1 Registration & Verification Flow
+```mermaid
+sequenceDiagram
+    participant Client
+    participant Gateway as API Gateway
+    participant UsersService as Users Service
+    participant DB as User Database
+    participant TokenStore as Token Store
+    participant OutboxDB as Outbox Event Store
+    participant Notifications as Notifications Service
+
+    Client->>Gateway: POST /users/register<br/>{username, email, password, ...}
+    Gateway->>UsersService: Forward request
+    
+    UsersService->>DB: Check username/email uniqueness
+    DB-->>UsersService: Available
+    
+    UsersService->>UsersService: Hash password (BCrypt)
+    UsersService->>DB: Create user<br/>(enabled = false)
+    DB-->>UsersService: User created
+    
+    UsersService->>UsersService: Generate 6-digit OTP
+    UsersService->>TokenStore: Store OTP token<br/>(expiration time)
+    TokenStore-->>UsersService: Stored
+    
+    UsersService->>OutboxDB: Save OtpEvent<br/>{email, otp, name}
+    OutboxDB-->>UsersService: Saved
+    
+    UsersService-->>Gateway: 201 Created
+    Gateway-->>Client: Response unchanged
+    
+    Note over OutboxDB,Notifications: Transactional outbox pattern
+    OutboxDB->>Notifications: Publish OtpEvent
+    Notifications->>Notifications: Send verification email with OTP
+    
+    Client->>Gateway: POST /users/verification<br/>{email, otp}
+    Gateway->>UsersService: Forward request
+    
+    UsersService->>TokenStore: Validate OTP<br/>(check expiration)
+    TokenStore-->>UsersService: Valid
+    
+    UsersService->>DB: Update user<br/>(enabled = true)
+    DB-->>UsersService: Updated
+    
+    UsersService->>UsersService: Generate JWT access token
+    UsersService->>UsersService: Generate refresh token
+    UsersService->>TokenStore: Store refresh token
+    TokenStore-->>UsersService: Stored
+    
+    UsersService-->>Gateway: 200 OK<br/>{accessToken}<br/>Set-Cookie: refresh_token
+    Gateway-->>Client: Response unchanged
+    
+    Note over Client: User account now enabled<br/>Can login with credentials
+```
 
 ## 4.3 Address Management API
 **Endpoints Summary:**
@@ -228,8 +387,8 @@ See [Security Model](https://github.com/Mazaadak/.github/wiki/Platform---Securit
 
 **Authorization:**
 - Endpoints requiring authentication include `@RequestHeader("X-User-Id")` parameter
-- Missing `X-User-Id` → 400 (unauthenticated)
-- Resource ownership verified by comparing `X-User-Id` with resource owner → 403 if mismatch
+- Missing `X-User-Id` returns 400 (unauthenticated)
+- Resource ownership verified by comparing `X-User-Id` with resource owner, returns 403 if mismatch
 
 ## 4.6 Error Handling
 Errors are returned using `application/problem+json`, mapped using Spring's `ProblemDetails` objects.
