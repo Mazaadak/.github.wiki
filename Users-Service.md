@@ -247,7 +247,10 @@ The Users Service's participation in the workflow is as follows:
 All events are emitted using the transactional outbox pattern.
 
 ## 6.1 Published Events
-The service may publish user-related events (registration, profile updates, etc.) though specific events depend on business requirements.
+| Event | Trigger | Purpose |
+| --- | --- | --- |
+| `OtpEvent` | User registers or requests new OTP | Send email with OTP code for account verification |
+| `ForgotPasswordEvent` | User initiates password reset | Send email with OTP code for password reset verification |
 
 ## 6.2 Consumed Events
 This service does not consume any events.
