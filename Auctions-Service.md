@@ -219,7 +219,7 @@ The Auctions Service exposes RESTful APIs for managing auctions, bids, and proxy
 Some endpoints require a header `Idempotency-Key`, which is used to ensure idempotent operations.
 
 ## 4.5 Security
-The Auctions Service does not perform authentication and trusts upstream identity propagation (see [API Gateway](<!-- TODO -->)).
+The Auctions Service does not perform authentication and trusts upstream identity propagation (see [API Gateway](https://github.com/Mazaadak/.github/wiki/API-Gateway)).
 
 Authorization uses the `X-User-Id` header the API Gateway attaches to the request for resource ownership enforcement.
 
@@ -228,7 +228,7 @@ Errors are returned using `application/problem+json`, mapped using Spring's `Pro
 
 # 5. Cross-Service Workflows
 ## 5.1 Auction Checkout Workflow 
-This workflow is owned by the [Orders Service](<!-- TODO -->). 
+This workflow is owned by the [Orders Service](https://github.com/Mazaadak/.github/wiki/Orders-Service). 
 
 The Auctions Service's participation in the workflow is as follows:  
 - Publishes the event `AuctionEndedEvent` that triggers the Orders Service to start the workflow
@@ -262,8 +262,8 @@ All events are emitted using the transactional outbox pattern.
 ## 6.2 Consumed Events
 | Event | Source Service | Trigger | Auctions Service Action |
 | --- | --- | --- | --- |
-| `AuctionInvalidEvent` | [Orders Service](<!-- TODO -->) | Auction checkout workflow fails | Move associated auction to `INVALID` state |
-| `AuctionCompletedEvent` | [Orders Service](<!-- TODO -->) | Auction checkout workflow succeeds | Move associated auction to `COMPLETED` state |
+| `AuctionInvalidEvent` | [Orders Service](https://github.com/Mazaadak/.github/wiki/Orders-Service) | Auction checkout workflow fails | Move associated auction to `INVALID` state |
+| `AuctionCompletedEvent` | [Orders Service](https://github.com/Mazaadak/.github/wiki/Orders-Service) | Auction checkout workflow succeeds | Move associated auction to `COMPLETED` state |
 
 <!-- 
 The product catalog consumes the auction started event to mark the auction as started, which disallows product edit/delete

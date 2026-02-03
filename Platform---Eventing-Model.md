@@ -5,7 +5,7 @@ Mazadak uses **Kafka** with **Spring Cloud Stream** for asynchronous messaging b
 1. **Notifications**: Triggering emails and alerts  
 2. **Read-model projections**: Keeping denormalized data in sync across services  
 
-**Note:** Events are not used for saga coordination. All distributed transactions are orchestrated by Temporal workflows using direct service calls. See [Platform Workflow Orchestration](<!-- TODO -->).
+**Note:** Events are not used for saga coordination. All distributed transactions are orchestrated by Temporal workflows using direct service calls. See [Platform Workflow Orchestration](https://github.com/Mazaadak/.github/wiki/Platform---Workflow-Orchestration-(Temporal)).
 
 
 ## 2. Architecture

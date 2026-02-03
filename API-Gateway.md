@@ -14,13 +14,13 @@ All requests are routed to downstream services using path-based predicates and E
 ## 2.1 Route Table
 | Path Pattern | Service | Description |
 | --- | --- | --- |
-| `/auth/**`, `/users/**`, `/address/**`, `/feedback/**` | [User Service](<!-- TODO -->) | Authentication and user management |
-| `/products/**`, `/categories/**` | [Product Catalog](<!-- TODO -->) | Product browsing and categories |
-| `/auctions/**` | [Auctions Service](<!-- TODO -->) | Auction listings and bids |
-| `/inventories/**` | [Inventory Service](<!-- TODO -->) | Stock management |
-| `/orders/**` | [Orders Service](<!-- TODO -->) | Order processing and checkout |
-| `/api/payments/**`, `/api/onboarding/**` | [Payment Service](<!-- TODO -->) | Payment processing |
-| `/carts/**` | [Cart Service](<!-- TODO -->) | Shopping cart operations |
+| `/auth/**`, `/users/**`, `/address/**`, `/feedback/**` | [User Service](https://github.com/Mazaadak/.github/wiki/Users-Service) | Authentication and user management |
+| `/products/**`, `/categories/**` | [Product Catalog](https://github.com/Mazaadak/.github/wiki/Product-Catalog-Service) | Product browsing and categories |
+| `/auctions/**` | [Auctions Service](https://github.com/Mazaadak/.github/wiki/Auctions-Service) | Auction listings and bids |
+| `/inventories/**` | [Inventory Service](https://github.com/Mazaadak/.github/wiki/Inventory-Service) | Stock management |
+| `/orders/**` | [Orders Service](https://github.com/Mazaadak/.github/wiki/Orders-Service) | Order processing and checkout |
+| `/api/payments/**`, `/api/onboarding/**` | [Payment Service](https://github.com/Mazaadak/.github/wiki/Payment-Service) | Payment processing |
+| `/carts/**` | [Cart Service](https://github.com/Mazaadak/.github/wiki/Cart-Service) | Shopping cart operations |
 
 ## 2.2 Service Discovery
 Routes use the `lb://` (load-balanced) scheme to dynamically resolve service instances from Eureka. The gateway queries Eureka for available instances and load-balances requests across them.
@@ -36,7 +36,7 @@ Routes use the `lb://` (load-balanced) scheme to dynamically resolve service ins
 # 3. Security
 The gateway validates JWTs and propagates identity, while authorization decisions (what a user is allowed to do) are enforced by downstream services.
 
-See [Platform - Security](<!-- TODO -->) for the broader security model.
+See [Platform - Security](https://github.com/Mazaadak/.github/wiki/Platform---Security-Model) for the broader security model.
 
 ## 3.1 JWT Validation
 The `JwtAuthGlobalFilter` intercepts all requests and:
