@@ -16,7 +16,7 @@ Mazadak follows a **microservices architecture** with these core principles:
 # 2. System Landscape
 
 ## 2.1 Service Map
-<!-- TODO: diagram should go here -->
+<img alt="Mazadak-Architecture-Diagram" src="https://github.com/user-attachments/assets/8b0f6140-3aaa-4241-a42e-19d9e329e4fd" />
 
 ## 2.2 Service Inventory
 
@@ -24,22 +24,22 @@ Mazadak follows a **microservices architecture** with these core principles:
 
 | Service | Responsibility |
 |---------|---------------|
-| [User Service](<!-- TODO -->) | Authentication, user accounts, addresses |
-| [Product Catalog](<!-- TODO -->) | Products, categories, ratings, listing workflows |
-| [Auctions Service](<!-- TODO -->) | Auction lifecycle, bidding, proxy bids |
-| [Inventory Service](<!-- TODO -->) | Stock tracking, reservations |
-| [Cart Service](<!-- TODO -->) | Shopping cart management |
-| [Orders Service](<!-- TODO -->) | Checkout workflows, order management |
-| [Payment Service](<!-- TODO -->) | Stripe payment processing |
-| [Notifications Service](<!-- TODO -->) | Transactional emails |
+| [User Service](https://github.com/Mazaadak/.github/wiki/Users-Service) | Authentication, user accounts, addresses |
+| [Product Catalog](https://github.com/Mazaadak/.github/wiki/Product-Catalog-Service) | Products, categories, ratings, listing workflows |
+| [Auctions Service](https://github.com/Mazaadak/.github/wiki/Auctions-Service) | Auction lifecycle, bidding, proxy bids |
+| [Inventory Service](https://github.com/Mazaadak/.github/wiki/Inventory-Service) | Stock tracking, reservations |
+| [Cart Service](https://github.com/Mazaadak/.github/wiki/Cart-Service) | Shopping cart management |
+| [Orders Service](https://github.com/Mazaadak/.github/wiki/Orders-Service) | Checkout workflows, order management |
+| [Payment Service](https://github.com/Mazaadak/.github/wiki/Payment-Service) | Stripe payment processing |
+| [Notifications Service](https://github.com/Mazaadak/.github/wiki/Notifications-Service) | Email Sending |
 
 ### Infrastructure Services
 
 | Service | Responsibility |
 |---------|---------------|
-| [API Gateway](<!-- TODO -->) | Routing, auth, rate limiting, resilience |
-| [Eureka Server](<!-- TODO -->) | Service discovery & registration |
-| [Config Server](<!-- TODO -->) | Centralized configuration |
+| [API Gateway](https://github.com/Mazaadak/.github/wiki/API-Gateway) | Routing, auth, rate limiting, resilience |
+| [Eureka Server](https://github.com/Mazaadak/.github/wiki/Eureka-Server) | Service discovery & registration |
+| [Config Server](https://github.com/Mazaadak/.github/wiki/Config-Server) | Centralized configuration |
 
 ### Platform Components
 
@@ -87,7 +87,7 @@ sequenceDiagram
 - Gateway validates JWT and injects `X-User-Id` header (trusted identity propagation)
 - Services trust `X-User-Id` and enforce authorization locally
 - Eureka provides service discovery (no hardcoded URLs)
-- See [Platform - Security Model](<!-- TODO -->) for details
+- See [Platform - Security Model](https://github.com/Mazaadak/.github/wiki/Platform---Security-Model) for details
 
 ## 3.2 Service Communication Patterns
 
@@ -108,7 +108,7 @@ Services publish events to Kafka topics for two purposes:
 
 **Example:** Auction ends, event published, Notifications Service sends winner email
 
-**Important:** Events are not used for distributed transactions. See [Platform - Eventing Model](<!-- TODO -->).
+**Important:** Events are not used for distributed transactions. See [Platform - Eventing Model](https://github.com/Mazaadak/.github/wiki/Platform---Eventing-Model).
 
 ### Workflow (Saga) Orchestration (Temporal)
 Multi-service operations requiring consistency and compensation are orchestrated via Temporal workflows.
@@ -117,7 +117,7 @@ Multi-service operations requiring consistency and compensation are orchestrated
 
 **Example:** Fixed-price checkout coordinates cart, inventory, payment, and order services
 
-See [Platform - Workflow Orchestration](<!-- TODO -->) for details.
+See [Platform - Workflow Orchestration](https://github.com/Mazaadak/.github/wiki/Platform---Workflow-Orchestration-(Temporal)) for details.
 
 ## 3.3 Data Management
 
@@ -129,7 +129,7 @@ See [Platform - Workflow Orchestration](<!-- TODO -->) for details.
 
 **Outbox Pattern:** Critical events (auction lifecycle, user registration) use the transactional outbox pattern to guarantee at-least-once delivery.
 
-See [Platform - Eventing Model](<!-- TODO -->) for event catalog.
+See [Platform - Eventing Model](https://github.com/Mazaadak/.github/wiki/Platform---Eventing-Model) for event catalog.
 
 # 4. Key Workflows
 
@@ -165,9 +165,8 @@ graph LR
 If any step fails, compensation runs backward (e.g., release inventory, reactivate cart).
 
 See individual service docs for detailed workflow documentation:
-- [Orders - Checkout Workflows](<!-- TODO -->)
-- [Orders - Auction Checkout](<!-- TODO -->)
-- [Product Catalog - Listing Workflows](<!-- TODO -->)
+- [Orders - Checkout Workflows](https://github.com/Mazaadak/.github/wiki/Orders-Service#5-cross-service-workflows)
+- [Product Catalog - Listing Workflows](https://github.com/Mazaadak/.github/wiki/Product-Catalog-Service#5-cross-service-workflows)
 
 # 5. Technology Stack
 
@@ -192,13 +191,13 @@ See individual service docs for detailed workflow documentation:
 
 Currently deployed using **Docker Compose** for local/dev environments.
 
-All services, databases, and infrastructure run as containers, you can find them in [this organization's GitHub Container Registry](<!-- TODO -->).
+All services, databases, and infrastructure run as containers, you can find them in [this organization's GitHub Container Registry](https://github.com/orgs/Mazaadak/packages).
 
 **Networking:** All containers run on the same Docker network, services communicate via service names.
 
 **Configuration:** Services pull config from Config Server on startup, which reads from a Git repository.
 
-**CI/CD:** GitHub Actions builds and pushes Docker images on every push to `main`. See [Platform - CI/CD](<!-- TODO -->).
+**CI/CD:** GitHub Actions builds and pushes Docker images on every push to `main`. See [Platform - CI/CD](https://github.com/Mazaadak/.github/wiki/Platform---CI-CD).
 
 # 7. Security Model
 
@@ -229,4 +228,4 @@ graph LR
 
 **Authorization:** Each service enforces resource ownership checks (e.g., user can only see their own orders)
 
-See [Platform - Security Model](<!-- TODO -->) for complete details.
+See [Platform - Security Model](https://github.com/Mazaadak/.github/wiki/Platform---Security-Model) for complete details.
