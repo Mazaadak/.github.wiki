@@ -192,6 +192,3 @@ This service does not consume any events.
 - The cleanup interval is configurable via `app.reservation.cleanup-interval-ms` property
 - Idempotency keys prevent duplicate reservations during retry scenarios
 - Available stock calculation (`total_quantity - reserved_quantity`) is computed at query time to ensure consistency
-
-# 8. Setup & Installation
-<!-- TODO -->

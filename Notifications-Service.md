@@ -42,5 +42,3 @@ This service publishes no events.
 | `CheckoutSuccessfulEvent` | [Orders Service](https://github.com/Mazaadak/.github/wiki/Orders-Service) | Order completed | Send order confirmation |
 
 All events are consumed via Spring Cloud Stream function bindings defined in `NotificationConfig.java`.
-
-# 5. Setup & Installation

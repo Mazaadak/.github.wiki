@@ -283,6 +283,3 @@ This service emits no events.
 | `AuctionDeletedEvent` | [Auctions Service](https://github.com/Mazaadak/.github/wiki/Auctions-Service) | Auction is deleted | Convert associated product to unlisted state (set product's listing type to `NONE`) |
 | `AuctionStartedEvent` | [Auctions Service](https://github.com/Mazaadak/.github/wiki/Auctions-Service) | Auction starts | Create `ProductAuction` record to cache auction state and lock deletion/modification of product |
 | `AuctionEndedEvent` | [Auctions Service](https://github.com/Mazaadak/.github/wiki/Auctions-Service) | Auction ends | Set `ProductAuction` record's `isActive` flag to `false`, unlocking deletion/modification of product |
-
-# 7. Setup & Installation
-<!-- TODO Local development, configuration, and dependencies -->

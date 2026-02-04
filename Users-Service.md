@@ -413,6 +413,3 @@ All events are emitted using the transactional outbox pattern.
 
 ## 6.2 Consumed Events
 This service does not consume any events.
-
-# 8. Setup & Installation
-<!-- TODO -->

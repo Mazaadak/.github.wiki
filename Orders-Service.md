@@ -288,5 +288,3 @@ Uses workflow ID pattern: `auction-checkout-{auctionId}`
 | `AuctionEndedEvent` | [Auctions Service](https://github.com/Mazaadak/.github/wiki/Auctions-Service) | Auction end time reached | Start Auction Checkout Workflow with list of winning bidders |
 | `PaymentAuthorizedEvent` | [Payment Service](https://github.com/Mazaadak/.github/wiki/Payment-Service) | Stripe webhook confirms payment authorization | Signal checkout workflow that payment has been authorized |
 | `IntentCreatedEvent` | [Payment Service](https://github.com/Mazaadak/.github/wiki/Payment-Service) | Frontend creates PaymentIntent via Payment Service | Signal checkout workflow that PaymentIntent has been created |
-
-# 7. Setup & Installation

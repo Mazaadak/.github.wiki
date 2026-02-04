@@ -146,6 +146,3 @@ Use the `/decrypt` endpoint to decrypt values:
 ```bash
 curl -X POST http://localhost:18071/decrypt -d "{cipher}AQA7gF3x8...encrypted-value"
 ```
-
-# 7. Setup & Installation
-<!-- TODO -->

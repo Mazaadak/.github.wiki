@@ -302,6 +302,3 @@ Bid placement, proxy bid evaluation, and related auction updates occur within a 
 ## 7.3 Notes
 
 **Indexes:** Strategic indexes on `(auction_id, amount DESC, created_at ASC)` in the `bids` table optimize the frequent queries for highest bids and proxy bid evaluation, reducing lock contention by minimizing query execution time.
-
-# 8. Setup & Installation
-<!-- TODO Local development, configuration, and dependencies -->

@@ -143,10 +143,6 @@ This allows users to burst up to 40 requests, then sustains 20 req/s thereafter.
 Uses Spring Cloud Gateway's built-in `RequestRateLimiter` filter with Redis as the backing store. The `userKeyResolver` bean determines the rate limit key based on request headers.
 
 **Response when limit exceeded:**
-<!-- TODO (momen): is this right? -->
 ```
 HTTP 429 Too Many Requests
 ```
-
-# 6. Setup & Installation
-<!-- TODO -->

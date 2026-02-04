@@ -81,5 +81,3 @@ Eureka Server is a non-critical dependency at runtime. When the Eureka Server be
 - System behavior degrades gradually as instances restart, scale, or fail.
 
 Upon recovery, services automatically re-register through their regular heartbeat mechanism, and the registry is rebuilt from active service instances without manual intervention.
-
-# 7. Setup & Installation
