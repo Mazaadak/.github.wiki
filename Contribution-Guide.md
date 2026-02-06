@@ -110,29 +110,9 @@ When you need to update your branch with the latest changes from main:
    git push origin <your-branch> --force
    ```
 
-# 8. Amending a Commit
-
-If you need to modify the latest commit (e.g., fix a typo or add missing changes):
-
-1. Make the necessary changes in your files
-
-2. Add the changes to the staging area:
-   ```bash
-   git add <modified-files>
-   ```
-
-3. Amend the last commit:
-   ```bash
-   git commit --amend
-   ```
-
-4. Push the amended commit forcefully:
-   ```bash
-   git push origin <your-branch> --force
-   ```
 # 9. Getting Started
 
-Ready to contribute? Follow these steps:
+To get started, follow these steps:
 
 1. Set up your development environment using the [Environment Setup](https://github.com/Mazaadak/.github/wiki/Environment-Setup) guide
 2. Browse the [Project Board](https://github.com/orgs/Mazaadak/projects/1) for available tasks
