@@ -25,7 +25,5 @@
 - [Config Server](Config-Server)
 
 ## Contributing
-- [Getting Started](Getting-Started)
-- [Local Development](Local-Development)
-- [Repository Structure](Repository-Structure)
-- [Coding Standards](Coding-Standards)
+- [Environment Setup](Environment-Setup)
+- [Contribution Guide](Contribution-Guide)
