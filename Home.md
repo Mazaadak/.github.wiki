@@ -132,6 +132,3 @@ The project is to be deployed with Docker Compose. All services, infra (Postgres
 - [Getting Started](#) <!-- TODO --> - Local setup
 - [Local Development](#) <!-- TODO --> - Running services
 - [Coding Standards](#) <!-- TODO --> - Code style
-
-**About:**
-- [About the Team](#) <!-- TODO --> - Contributors and maintainers
