@@ -38,7 +38,7 @@ This avoids cross-service coupling and duplicated business logic.
 
 **Owner:** Product Catalog  
 **Trigger:** Seller creates a new product listing  
-**Documentation:** See [Product Catalog - Listing Creation Workflow](<!-- TODO -- >)
+**Documentation:** See [Product Catalog - Listing Creation Workflow](https://github.com/Mazaadak/.github/wiki/Product-Catalog-Service#51-listing-creation-workflow)
 
 Coordinates validation, auction/inventory creation, and product finalization. Compensates by deleting created resources on failure.
 
@@ -46,7 +46,7 @@ Coordinates validation, auction/inventory creation, and product finalization. Co
 
 **Owner:** Product Catalog  
 **Trigger:** Seller deletes a product listing  
-**Documentation:** See [Product Catalog - Listing Deletion Workflow](<!-- TODO -->)
+**Documentation:** See [Product Catalog - Listing Deletion Workflow](https://github.com/Mazaadak/.github/wiki/Product-Catalog-Service#52-listing-deletion-workflow)
 
 Removes the auction or inventory record before deleting the product. Compensates by restoring deleted records.
 
@@ -54,7 +54,7 @@ Removes the auction or inventory record before deleting the product. Compensates
 
 **Owner:** Orders  
 **Trigger:** Buyer checks out a fixed-price item  
-**Documentation:** See [Orders - Fixed-Price Checkout Workflow](<!-- TODO -->)
+**Documentation:** See [Orders - Fixed-Price Checkout Workflow](https://github.com/Mazaadak/.github/wiki/Orders-Service#51-fixed-price-checkout-workflow)
 
 Handles cart deactivation, inventory reservation, payment collection, and fulfillment. Uses Temporal signals to wait for external events (payment authorization, address submission).
 
@@ -62,7 +62,7 @@ Handles cart deactivation, inventory reservation, payment collection, and fulfil
 
 **Owner:** Orders  
 **Trigger:** Auction ends with at least one bid  
-**Documentation:** See [Orders - Auction Checkout Workflow](<!-- TODO -->)
+**Documentation:** See [Orders - Auction Checkout Workflow](https://github.com/Mazaadak/.github/wiki/Orders-Service#52-auction-checkout-workflow)
 
 Attempts checkout with the highest bidder first. If payment fails, cascades to the next bidder. Emits `AuctionInvalidEvent` if all bidders fail.
 
