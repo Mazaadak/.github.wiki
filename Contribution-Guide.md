@@ -110,7 +110,7 @@ When you need to update your branch with the latest changes from main:
    git push origin <your-branch> --force
    ```
 
-# 9. Getting Started
+# 8. Getting Started
 
 To get started, follow these steps:
 
