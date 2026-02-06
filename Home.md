@@ -52,7 +52,7 @@ Mazadak is composed of 11 Spring Boot services, supported by Kafka for messaging
 - JWT auth at gateway, authorization per service
 - Config externalized to Config Server
 
-See [Architecture Overview](#) <!-- TODO --> for details.
+See [Architecture Overview](https://github.com/Mazaadak/.github/wiki/Architecture---Overview) for details.
 
 ## Repository Structure
 
@@ -62,33 +62,33 @@ The platform is split into multiple repositories to enforce clear ownership boun
 
 | Repository | Purpose | Tech |
 |------------|---------|------|
-| [`auctions`](#) <!-- TODO --> | Auction lifecycle, bidding | Spring Boot, Postgres, Kafka |
-| [`orders`](#) <!-- TODO --> | Order processing, checkout workflows | Spring Boot, Postgres, Kafka, Temporal |
-| [`cart`](#) <!-- TODO --> | Shopping cart | Spring Boot, Kafka, Postgres |
-| [`inventory`](#) <!-- TODO --> | Inventory tracking, reservations | Spring Boot, Postgres, Kafka |
-| [`product-catalog`](#) <!-- TODO --> | Products, categories, ratings | Spring Boot, Postgres, Kafka, Temporal |
-| [`payment-service`](#) <!-- TODO --> | Payment processing (Stripe) | Spring Boot, Postgres, Kafka, Stripe |
-| [`user-service`](#) <!-- TODO --> | Users, auth | Spring Boot, Postgres, Kafka |
-| [`notifications`](#) <!-- TODO --> | Email delivery | Spring Boot, Kafka, Thymeleaf |
+| [`auctions`](https://github.com/Mazaadak/mazadak-auctions) | Auction lifecycle, bidding | Spring Boot, Postgres, Kafka |
+| [`orders`](https://github.com/Mazaadak/mazadak-orders) | Order processing, checkout workflows | Spring Boot, Postgres, Kafka, Temporal |
+| [`cart`](https://github.com/Mazaadak/mazadak-cart-service) | Shopping cart | Spring Boot, Kafka, Postgres |
+| [`inventory`](https://github.com/Mazaadak/mazadak-inventory-service) | Inventory tracking, reservations | Spring Boot, Postgres, Kafka |
+| [`product-catalog`](https://github.com/Mazaadak/product-catalog) | Products, categories, ratings | Spring Boot, Postgres, Kafka, Temporal |
+| [`payment-service`](https://github.com/Mazaadak/payment-service) | Payment processing (Stripe) | Spring Boot, Postgres, Kafka, Stripe |
+| [`user-service`](https://github.com/Mazaadak/user-service) | Users, auth | Spring Boot, Postgres, Kafka |
+| [`notifications`](https://github.com/Mazaadak/mazadak-notifications) | Email delivery | Spring Boot, Kafka, Thymeleaf |
 
 **Infrastructure Services:**
 
 | Repository | Purpose | Tech |
 |------------|---------|------|
-| [`gateway`](#) <!-- TODO --> | API Gateway, auth, rate limiting | Spring Cloud Gateway, Resilience4j |
-| [`eureka-server`](#) <!-- TODO --> | Service discovery | Spring Cloud Eureka |
-| [`config-server`](#) <!-- TODO --> | Config management | Spring Cloud Config |
+| [`gateway`](https://github.com/Mazaadak/mazadak-gateway) | API Gateway, auth, rate limiting | Spring Cloud Gateway, Resilience4j |
+| [`eureka-server`](https://github.com/Mazaadak/eureka-server) | Service discovery | Spring Cloud Eureka |
+| [`config-server`](https://github.com/Mazaadak/config-server) | Config management | Spring Cloud Config |
 
 **Supporting Repositories:**
 
 | Repository | Purpose |
 |------------|---------|
-| [`common-module`](#) <!-- TODO --> | Shared libraries (exceptions, utilities) published to GitHub Packages |
-| [`configs`](#) <!-- TODO --> | YAML configs for all services, read by Config Server |
-| [`infrastructure`](#) <!-- TODO --> | Docker Compose files for deployment |
-| [`UI`](#) <!-- TODO --> | React frontend |
-| [`.github`](#) <!-- TODO --> | Shared GitHub Actions workflows + this wiki |
-| [`project-management`](#) <!-- TODO --> | GitHub Project board for tracking work |
+| [`common-module`](https://github.com/Mazaadak/mazadak-common-module) | Shared libraries (exceptions, utilities) published to GitHub Packages |
+| [`configs`](https://github.com/Mazaadak/mazadak-configs) | YAML configs for all services, read by Config Server |
+| [`infrastructure`](https://github.com/Mazaadak/mazadak-infrastructure) | Docker Compose files for deployment |
+| [`UI`](https://github.com/Mazaadak/mazadak-ui) | React frontend |
+| [`.github`](https://github.com/Mazaadak/.github) | Shared GitHub Actions workflows + this wiki |
+| [`project-management`](https://github.com/Mazaadak/mazadak-project-management) | GitHub Project board for tracking work |
 
 **Notes:**
 - `common-module` is published to GitHub Packages Maven registry and imported by all services
@@ -107,28 +107,27 @@ The project is to be deployed with Docker Compose. All services, infra (Postgres
 
 ## Where to Go Next
 **Overview:**
-- [Architecture Overview](#) <!-- TODO --> - System design and data flows
+- [Architecture Overview](https://github.com/Mazaadak/.github/wiki/Architecture---Overview) - System design and data flows
 
 **Platform:**
-- [Eventing Model](#) <!-- TODO --> - Kafka, outbox pattern, event catalog
-- [Workflow Orchestration](#) <!-- TODO --> - Temporal workflows
-- [Security Model](#) <!-- TODO --> - JWT auth and authorization
-- [CI/CD](#) <!-- TODO --> - Build pipelines and deployment
+- [Eventing Model](https://github.com/Mazaadak/.github/wiki/Platform---Eventing-Model) - Kafka, outbox pattern, event catalog
+- [Workflow Orchestration](https://github.com/Mazaadak/.github/wiki/Platform---Workflow-Orchestration-(Temporal)) - Temporal workflows
+- [Security Model](https://github.com/Mazaadak/.github/wiki/Platform---Security-Model) - JWT auth and authorization
+- [CI/CD](https://github.com/Mazaadak/.github/wiki/Platform---CI-CD) - Build pipelines and deployment
 
 **Services:**
-- [Auctions](#) <!-- TODO --> - Bidding, proxy bids, auction lifecycle
-- [Orders](#) <!-- TODO --> - Checkout workflows
-- [Product Catalog](#) <!-- TODO --> - Products, categories, listings
-- [Cart](#) <!-- TODO --> - Shopping cart
-- [Inventory](#) <!-- TODO --> - Stock tracking
-- [Payment](#) <!-- TODO --> - Stripe integration
-- [Users](#) <!-- TODO --> - Auth and user management
-- [Notifications](#) <!-- TODO --> - Email delivery
-- [API Gateway](#) <!-- TODO --> - Routing, auth, rate limiting
-- [Service Discovery](#) <!-- TODO --> - Eureka Service discovery
-- [Config Server](#) <!-- TODO --> - Config management
+- [Auctions](https://github.com/Mazaadak/.github/wiki/Auctions-Service) - Bidding, proxy bids, auction lifecycle
+- [Orders](https://github.com/Mazaadak/.github/wiki/Orders-Service) - Checkout workflows
+- [Product Catalog](https://github.com/Mazaadak/.github/wiki/Product-Catalog-Service) - Products, categories, listings
+- [Cart](https://github.com/Mazaadak/.github/wiki/Cart-Service) - Shopping cart
+- [Inventory](https://github.com/Mazaadak/.github/wiki/Inventory-Service) - Stock tracking
+- [Payment](https://github.com/Mazaadak/.github/wiki/Payment-Service) - Stripe integration
+- [Users](https://github.com/Mazaadak/.github/wiki/Users-Service) - Auth and user management
+- [Notifications](https://github.com/Mazaadak/.github/wiki/Notifications-Service) - Email delivery
+- [API Gateway](https://github.com/Mazaadak/.github/wiki/API-Gateway) - Routing, auth, rate limiting
+- [Service Discovery](https://github.com/Mazaadak/.github/wiki/Eureka-Server) - Eureka Service discovery
+- [Config Server](https://github.com/Mazaadak/.github/wiki/Config-Server) - Config management
 
-**Contributing:** <!-- TODO -->
-- [Getting Started](#) <!-- TODO --> - Local setup
-- [Local Development](#) <!-- TODO --> - Running services
-- [Coding Standards](#) <!-- TODO --> - Code style
+**Contributing:**
+- [Environment Setup](https://github.com/Mazaadak/.github/wiki/Environment-Setup) - Local setup
+- [Contribution Guide](https://github.com/Mazaadak/.github/wiki/Contribution-Guide) - How to contribute
